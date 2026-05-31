@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 
 from .forms import CustomUserCreationForm, CustomLoginForm, ColumnForm, TaskForm
 from .mixins import require_token
@@ -219,7 +220,8 @@ def login_view(request):
         login_form = CustomLoginForm()
     return render(request, 'kanban/login.html', {'form': login_form})
 
-
+@login_required
+@require_POST
 def logout_view(request):
     """Log out the current user."""
     messages.info(request, 'You have been logged out')

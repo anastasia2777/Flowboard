@@ -79,7 +79,12 @@ class ColumnService:
     @staticmethod
     def create_column(user, board_id, title):
         """Create a new column on the specified board."""
-        board = get_object_or_404(Board, id=board_id, owner=user)
+        board = get_object_or_404(
+            Board,
+            id=board_id,
+            owner=user,
+            is_active=True,
+        )
         column = Column.objects.create(board=board, title=title)
         return column
 
@@ -96,7 +101,12 @@ class TaskService:
     @staticmethod
     def create_task(user, column_id, text):
         """Create a new task in the specified column."""
-        column = get_object_or_404(Column, id=column_id, board__owner=user)
+        column = get_object_or_404(
+            Column,
+            id=column_id,
+            board__owner=user,
+            board__is_active=True,
+        )
         task = Task.objects.create(column=column, text=text)
         return task
 

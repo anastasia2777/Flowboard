@@ -72,8 +72,9 @@ header {
     margin-right: 20px;
 }
 
-.auth-buttons a {
+.auth-buttons button {
     padding: 8px 18px;
+    border: none;
     border-radius: 20px;
     background: rgba(255,255,255,0.25);
     color: #fff;
@@ -84,7 +85,7 @@ header {
     transition: all 0.25s ease;
 }
 
-.auth-buttons a:hover {
+.auth-buttons button:hover {
     background: rgba(255,255,255,0.35);
 }
 

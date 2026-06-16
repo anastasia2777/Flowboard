@@ -1,8 +1,9 @@
 from django.contrib.auth import authenticate
+from django.contrib.auth.tokens import default_token_generator
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 
-from .models import Board, Column, Task, CustomUser
+from .models import Board, Column, CustomUser, Task
 
 
 class BoardService:
@@ -127,7 +128,26 @@ class UserService:
             username=username,
             email=email,
             password=password,
+            is_active=False,
         )
+        return user
+
+    @staticmethod
+    def activate_user_by_token(user_id, token):
+        user = get_object_or_404(
+            CustomUser,
+            pk=user_id,
+        )
+
+        if not default_token_generator.check_token(
+            user,
+            token,
+        ):
+            raise ValueError("Invalid token")
+        user.is_active = True
+
+        user.save(update_fields=["is_active"])
+
         return user
 
     @staticmethod

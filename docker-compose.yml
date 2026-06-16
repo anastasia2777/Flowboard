@@ -1,10 +1,32 @@
 services:
+  rabbitmq:
+    image: rabbitmq:management-alpine
+    container_name: flowboard_rabbitmq
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf
+
+  celery_worker:
+    build: .
+    container_name: flowboard_celery_worker
+    restart: unless-stopped
+    command: celery -A flowboard.celery:app worker -l DEBUG
+    volumes:
+      - .:/app
+    depends_on:
+      - rabbitmq
+
   web:
-    build: ..
+    build: .
+    container_name: flowboard_django
+    restart: unless-stopped
+    command: python manage.py runserver 0.0.0.0:8000
     volumes:
       - .:/app
     ports:
       - "8000:8000"
-    env_file:
-      - .env
-    working_dir: /app
+    depends_on:
+      - rabbitmq

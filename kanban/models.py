@@ -4,10 +4,10 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models, transaction
 
 BOARD_GRADIENT_CHOICES = [
-    ('blue', 'Blue'),
-    ('pink', 'Pink'),
-    ('green', 'Green'),
-    ('orange', 'Orange'),
+    ("blue", "Blue"),
+    ("pink", "Pink"),
+    ("green", "Green"),
+    ("orange", "Orange"),
 ]
 
 
@@ -24,16 +24,18 @@ class CustomUser(AbstractUser):
 
 class Board(models.Model):
     board_name = models.CharField(max_length=70)
-    color = models.CharField(max_length=20, default='blue')
-    owner = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='boards')
+    color = models.CharField(max_length=20, default="blue")
+    owner = models.ForeignKey(
+        CustomUser, on_delete=models.CASCADE, related_name="boards"
+    )
     is_active = models.BooleanField(default=False)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=['owner', 'is_active'],
+                fields=["owner", "is_active"],
                 condition=models.Q(is_active=True),
-                name='unique_active_board_per_user'
+                name="unique_active_board_per_user",
             )
         ]
 
@@ -46,19 +48,16 @@ class Board(models.Model):
     def create_default_board(cls, user):
         """Return a new board with columns and sample tasks."""
         board = cls.objects.create(
-            board_name='My Tasks',
-            owner=user,
-            is_active=True,
-            color=cls._random_color()
+            board_name="My Tasks", owner=user, is_active=True, color=cls._random_color()
         )
-        column1 = Column.objects.create(board=board, title='To Do')
-        column2 = Column.objects.create(board=board, title='In Progress')
-        column3 = Column.objects.create(board=board, title='Done')
+        column1 = Column.objects.create(board=board, title="To Do")
+        column2 = Column.objects.create(board=board, title="In Progress")
+        column3 = Column.objects.create(board=board, title="Done")
 
-        Task.objects.create(column=column1, text='Water the plants')
-        Task.objects.create(column=column2, text='Do a workout')
-        Task.objects.create(column=column2, text='Finish reading a book')
-        Task.objects.create(column=column3, text='Walk the dog')
+        Task.objects.create(column=column1, text="Water the plants")
+        Task.objects.create(column=column2, text="Do a workout")
+        Task.objects.create(column=column2, text="Finish reading a book")
+        Task.objects.create(column=column3, text="Walk the dog")
 
         return board
 
@@ -67,16 +66,14 @@ class Board(models.Model):
         """Ensure exactly one active board per user by deactivating all others first."""
         Board.objects.filter(owner=self.owner).update(is_active=False)
         self.is_active = True
-        self.save(update_fields=['is_active'])
+        self.save(update_fields=["is_active"])
 
 
 class Column(models.Model):
-    board = models.ForeignKey(Board, on_delete=models.CASCADE, related_name='columns')
+    board = models.ForeignKey(Board, on_delete=models.CASCADE, related_name="columns")
     title = models.CharField(max_length=70)
 
 
 class Task(models.Model):
-    column = models.ForeignKey(Column, on_delete=models.CASCADE, related_name='tasks')
+    column = models.ForeignKey(Column, on_delete=models.CASCADE, related_name="tasks")
     text = models.CharField(max_length=255)
-
-

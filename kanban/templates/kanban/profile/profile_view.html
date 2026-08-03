@@ -1,0 +1,30 @@
+{% extends "kanban/profile/profile_base.html" %}
+{% load static %}
+{% block profile_content %}
+    <section class="profile-header">
+        {% if user.profile.avatar %}
+            <img src="{{ user.profile.avatar.url }}"
+                 alt="Avatar of {{ user.username }}"
+                 class="profile-avatar-img">
+        {% else %}
+            <img src="{% static 'kanban/images/default-avatar.png' %}"
+                 alt="Default avatar"
+                 class="profile-avatar-img">
+        {% endif %}
+        <div class="profile-info">
+            <h2 class="profile-name">{{ user.username }}</h2>
+            <p class="profile-bio">{{ user.profile.bio|default:"No bio yet. Add something about yourself." }}</p>
+        </div>
+    </section>
+    <hr class="profile-divider">
+    <section class="profile-stats">
+        <div class="stat-card">
+            <div class="stat-label">Boards:</div>
+            <div class="stat-number stat-box">{{ boards_count }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Tasks:</div>
+            <div class="stat-number stat-box">{{ tasks_count }}</div>
+        </div>
+    </section>
+{% endblock %}

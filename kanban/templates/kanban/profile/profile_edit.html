@@ -1,0 +1,76 @@
+{% extends "kanban/profile/profile_base.html" %}
+{% load static %}
+{% load widget_tweaks %}
+{% block profile_content %}
+    <h2 class="mb-4">Edit Profile</h2>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-3">
+            <div class="form-label fw-bold">Avatar</div>
+            <div class="d-flex align-items-center gap-4">
+                {% if user.profile.avatar %}
+                    <img src="{{ user.profile.avatar.url }}"
+                         class="profile-avatar-preview"
+                         alt="Avatar of {{ user.username }}">
+                {% else %}
+                    <img src="{% static 'kanban/images/default-avatar.png' %}"
+                         class="profile-avatar-preview"
+                         alt="Default avatar">
+                {% endif %}
+                <div class="custom-file-wrapper">
+                    <label class="btn btn-outline-secondary">
+                        {{ profile_form.avatar }}
+                        Choose Avatar
+                    </label>
+                </div>
+            </div>
+            {% if profile_form.avatar.errors %}
+                <div class="invalid-feedback d-block">
+                    {% for error in profile_form.avatar.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">
+                Username
+                {{ user_form.username }}
+            </label>
+            {% if user_form.username.errors %}
+                <div class="invalid-feedback d-block">
+                    {% for error in user_form.username.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">
+                Email
+                {{ user_form.email }}
+            </label>
+            {% if user_form.email.errors %}
+                <div class="invalid-feedback d-block">
+                    {% for error in user_form.email.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">
+                Bio
+                {{ profile_form.bio }}
+            </label>
+            {% if profile_form.bio.errors %}
+                <div class="invalid-feedback d-block">
+                    {% for error in profile_form.bio.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+{% endblock %}

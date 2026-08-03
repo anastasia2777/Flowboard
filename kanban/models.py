@@ -1,5 +1,6 @@
 import random
 
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models, transaction
 
@@ -12,6 +13,8 @@ BOARD_GRADIENT_CHOICES = [
 
 
 class CustomUser(AbstractUser):
+    """Custom user model that supports authentication via email and username."""
+
     email = models.EmailField(unique=True)
 
     def save(self, *args, **kwargs):
@@ -67,6 +70,22 @@ class Board(models.Model):
         Board.objects.filter(owner=self.owner).update(is_active=False)
         self.is_active = True
         self.save(update_fields=["is_active"])
+
+
+class UserProfile(models.Model):
+    """Stores supplementary user information and user-defined notification preferences."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile"
+    )
+    avatar = models.ImageField(upload_to="avatars", blank=True, null=True)
+    bio = models.TextField(max_length=500, blank=True)
+    pending_email = models.EmailField(blank=True, null=True)
+
+    class Meta:
+        db_table = "user_profile"
+        verbose_name = "User Profile"
+        verbose_name_plural = "User Profiles"
 
 
 class Column(models.Model):

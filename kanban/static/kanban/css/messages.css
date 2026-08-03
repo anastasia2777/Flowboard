@@ -1,4 +1,4 @@
-.messages {
+.toast-messages {
     position: fixed;
     top: 100px;
     right: 24px;
@@ -11,7 +11,7 @@
     pointer-events: none;
 }
 
-.alert {
+.toast-alert {
     position: relative;
     overflow: hidden;
     min-width: 300px;
@@ -41,7 +41,7 @@
     }
 }
 
-.alert::before {
+.toast-alert::before {
     content: '';
     position: absolute;
     left: 20px;
@@ -50,21 +50,21 @@
     font-size: 24px;
 }
 
-.alert-success::before { content: '✅'; }
-.alert-error::before   { content: '❕'; }
-.alert-info::before    { content: 'ℹ️'; }
+.toast-alert-success::before { content: '✅'; }
+.toast-alert-error::before   { content: '❕'; }
+.toast-alert-info::before    { content: 'ℹ️'; }
 
-.alert-error {
+.toast-alert-error {
     background: rgba(239,68,68,0.88);
     border-color: rgba(185,28,28,0.6);
 }
 
-.alert-info {
+.toast-alert-info {
     background: rgba(59,130,246,0.88);
     border-color: rgba(29,78,216,0.6);
 }
 
-.alert-success {
+.toast-alert-success {
     background: rgba(16,185,129,0.88);
     border-color: rgba(5,150,105,0.6);
 }

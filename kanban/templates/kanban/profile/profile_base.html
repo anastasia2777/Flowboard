@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>{% block title %}Profile{% endblock %}</title>
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css">
+        <link rel="stylesheet" href="{% static 'kanban/css/profile.css' %}">
+        <link rel="stylesheet" href="{% static 'kanban/css/messages.css' %}">
+    </head>
+    <body class="profile-page-bg">
+        {% if messages %}
+            <div class="toast-messages">
+                {% for message in messages %}
+                    <div class="toast-alert toast-alert-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <div class="container py-5 profile-container">
+            <div class="row g-4">
+                <aside class="col-md-4">
+                    <div class="card profile-sidebar">
+                        <div class="card-body">
+                            <div class="list-group">
+                                <a href="{% url 'kanban:profile_view' %}" class="profile-link ">My Profile</a>
+                                <a href="{% url 'kanban:profile_edit' %}" class="profile-link">Edit Profile</a>
+                                <a href="{% url 'kanban:profile_security' %}" class="profile-link">Security Settings</a>
+                            </div>
+                            <a href="{% url 'kanban:main_board' %}" class="btn btn-link">← Back to board</a>
+                        </div>
+                    </div>
+                </aside>
+                <main class="col-md-8 profile-main-content">
+                    <div class="profile-card profile-info-card">
+                        <div class="card-body">
+                            {% block profile_content %}{% endblock %}
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+        <script src="{% static 'kanban/js/messages.js' %}"></script>
+    </body>
+</html>

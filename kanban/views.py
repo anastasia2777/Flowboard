@@ -1,13 +1,28 @@
 from django.contrib import messages
-from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
+from django_ratelimit.decorators import ratelimit
 
 from .decorators import require_token
-from .forms import ColumnForm, CustomLoginForm, CustomUserCreationForm, TaskForm
-from .services import BoardService, ColumnService, TaskService, UserService
-from .tasks import send_activation_email
+from .forms import (
+    ColumnForm,
+    CustomLoginForm,
+    CustomPasswordChangeForm,
+    CustomUserCreationForm,
+    ProfileEditForm,
+    TaskForm,
+    UserEditForm,
+)
+from .services import (
+    BoardService,
+    ColumnService,
+    ProfileService,
+    TaskService,
+    UserService,
+)
+from .tasks import send_activation_email, send_email_change_activation
 
 
 @login_required
@@ -22,7 +37,7 @@ def get_main_board_page(request, board_id=None):
 
     request.session["last_board_id"] = board.id
 
-    columns = board.columns.all()
+    columns = board.columns.prefetch_related("tasks").all()
     column_form = ColumnForm()
     task_form = TaskForm()
 
@@ -43,6 +58,10 @@ def create_and_activate_board(request):
     board_name = request.POST.get("board_name", "").strip()
     if not board_name:
         messages.error(request, "Board name is required")
+        return redirect("kanban:main_board")
+
+    if BoardService.has_reached_board_limit(request.user):
+        messages.error(request, "Board limit reached")
         return redirect("kanban:main_board")
 
     board = BoardService.create_and_activate_board(
@@ -72,7 +91,7 @@ def switch_board(request, board_id):
 @login_required
 @require_token("delete_board")
 def delete_board(request):
-    """Remove the specified board and switch to a remaining board."""
+    """Delete a board and ensure an active board exists afterwards"""
     board_id = request.POST.get("board_id")
     deleted_board_name, active_board = BoardService.delete_board(
         user=request.user,
@@ -98,6 +117,10 @@ def add_column(request):
     board_id = request.POST.get("board_id")
     if not board_id:
         messages.error(request, "An unexpected error occurred")
+        return redirect("kanban:main_board")
+
+    if ColumnService.has_reached_column_limit(board_id):
+        messages.error(request, "Column limit reached")
         return redirect("kanban:main_board")
 
     ColumnService.create_column(
@@ -138,6 +161,11 @@ def add_task(request):
         return redirect("kanban:main_board")
 
     column_id = request.POST.get("column_id")
+
+    if TaskService.has_reached_task_limit(column_id):
+        messages.error(request, "Task limit reached")
+        return redirect("kanban:main_board")
+
     TaskService.create_task(
         user=request.user,
         column_id=column_id,
@@ -150,7 +178,7 @@ def add_task(request):
 @login_required
 @require_token("delete_task")
 def delete_task(request):
-    """Delete a board and ensure an active board exists afterwards."""
+    """Validate the form token and safely delete the specified task from its column."""
     task_id = request.POST.get("task_id")
 
     if not task_id:
@@ -186,25 +214,61 @@ def register_view(request):
 
         send_activation_email.delay(user.id)
 
-        messages.success(
-            request, "Account created. Please check your email to activate it."
-        )
-        return redirect("kanban:login")
+        request.session["pending_activation_user_id"] = user.id
+
+        return redirect("kanban:activation_pending")
 
     else:
         user_register_form = CustomUserCreationForm()
     return render(request, "kanban/register.html", {"form": user_register_form})
 
 
-def activate_account(
-    request,
-    user_id,
-    token,
-):
+def activation_pending(request):
+    """
+    Render a landing page indicating that account activation is required,
+    displaying details of the user stored in the session.
+    """
+
+    user_id = request.session.get("pending_activation_user_id")
+
+    if not user_id:
+        return redirect("kanban:login")
+
+    user = UserService.get_user_by_id(user_id)
+
+    return render(request, "kanban/activation_pending.html", {"user": user})
+
+
+@require_POST
+def resend_activation_email(request):
+    """
+    Retrieve the pending user from the session and queue a background Celery task
+    to send a new account activation email.
+    """
+
+    user_id = request.session.get("pending_activation_user_id")
+
+    if not user_id:
+        return redirect("kanban:login")
+
+    send_activation_email.delay(user_id)
+
+    messages.success(request, "Activation email sent again.")
+
+    return redirect("kanban:activation_pending")
+
+
+def activate_account(request, user_id, token):
+    """
+    Validate the token for the given user ID to activate their account,
+    clean up the pending activation session data, and handle invalid links.
+    """
+
     try:
-        UserService.activate_user_by_token(
-            user_id,
-            token,
+        UserService.activate_user_by_token(user_id, token)
+        request.session.pop(
+            "pending_activation_user_id",
+            None,
         )
         messages.success(request, "Account activated.")
     except ValueError:
@@ -212,8 +276,10 @@ def activate_account(
     return redirect("kanban:login")
 
 
+@ratelimit(key="ip", rate="5/m", block=True)
 def login_view(request):
     """Authenticate the user and redirect to the board."""
+
     if request.method == "POST":
         login_form = CustomLoginForm(request.POST)
 
@@ -244,6 +310,129 @@ def login_view(request):
 @require_POST
 def logout_view(request):
     """Log out the current user."""
+
     messages.info(request, "You have been logged out")
     logout(request)
     return redirect("kanban:login")
+
+
+@login_required
+def profile_view(request):
+    """Display the user's personal profile information along with board and task statistics."""
+
+    boards_count, tasks_count = ProfileService.get_profile_stats(user=request.user)
+
+    context = {
+        "boards_count": boards_count,
+        "tasks_count": tasks_count,
+    }
+    return render(request, "kanban/profile/profile_view.html", context)
+
+
+@login_required
+def profile_edit(request):
+    """
+    Render the profile editing page and process updates for user credentials
+    and profile details, delegating email verification logic to a helper function.
+    """
+
+    if request.method == "POST":
+        user_form = UserEditForm(request.POST, instance=request.user)
+        profile_form = ProfileEditForm(
+            request.POST, request.FILES, instance=request.user.profile
+        )
+
+        if user_form.is_valid() and profile_form.is_valid():
+            ProfileService.update_user(
+                request.user,
+                username=user_form.cleaned_data["username"],
+            )
+            ProfileService.update_profile(
+                profile=request.user.profile,
+                bio=profile_form.cleaned_data["bio"],
+                avatar=profile_form.cleaned_data.get("avatar"),
+            )
+
+            if "email" in user_form.changed_data:
+                return _handle_email_change(request, user_form)
+
+            messages.success(request, "Profile updated successfully.")
+            return redirect("kanban:profile_view")
+    else:
+        user_form = UserEditForm(instance=request.user)
+        profile_form = ProfileEditForm(instance=request.user.profile)
+
+    context = {
+        "user_form": user_form,
+        "profile_form": profile_form,
+    }
+
+    return render(request, "kanban/profile/profile_edit.html", context)
+
+
+def _handle_email_change(request, user_form):
+    """
+    Process the email change request by validating availability,
+    saving the pending state, and queueing a Celery task.
+    """
+
+    new_email = user_form.cleaned_data["email"].lower().strip()
+
+    if UserService.is_email_taken(new_email):
+        user_form.add_error("email", "This email is already taken.")
+        messages.error(request, "This email is already taken by another user.")
+        return render(
+            request,
+            "kanban/profile/profile_edit.html",
+            {
+                "user_form": user_form,
+                "profile_form": ProfileEditForm(instance=request.user.profile),
+            },
+        )
+
+    ProfileService.save_pending_email(request.user.profile, new_email)
+
+    send_email_change_activation.delay(request.user.id, new_email)
+    messages.info(
+        request,
+        f"A confirmation link has been sent to your new email address: {new_email}. ",
+    )
+
+    return redirect("kanban:profile_view")
+
+
+def confirm_email_change(request, user_id, token):
+    """Validate token, apply email update via Service, and manage web redirection responses."""
+    user = UserService.get_user_by_id(user_id)
+
+    success = ProfileService.process_email_confirmation(user, token)
+
+    if success:
+        messages.success(request, "Your email address has been successfully updated.")
+    else:
+        messages.error(request, "The activation link is invalid or has expired.")
+
+    return redirect("kanban:profile_view")
+
+
+@login_required
+def profile_security(request):
+    """Provide password management"""
+
+    if request.method == "POST":
+        form = CustomPasswordChangeForm(user=request.user, data=request.POST)
+        if form.is_valid():
+            new_password = form.cleaned_data["new_password1"]
+
+            ProfileService.change_password(
+                user=request.user,
+                new_password=new_password,
+            )
+
+            update_session_auth_hash(request, request.user)
+            messages.success(request, "Password changed successfully.")
+            return redirect("kanban:profile_view")
+    else:
+        form = CustomPasswordChangeForm(user=request.user)
+
+    return render(request, "kanban/profile/profile_security.html", {"form": form})

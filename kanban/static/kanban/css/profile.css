@@ -1,0 +1,230 @@
+/*
+   TABLE OF CONTENTS:
+   1. BASE STYLES
+   2. PROFILE VIEW
+   3. PROFILE EDIT
+   4. PROFILE SECURITY
+*/
+
+
+/* ==========================================================================
+   1. BASE STYLES (profile_base.html)
+   ========================================================================== */
+.profile-page-bg {
+    background: linear-gradient(135deg, #0a192f, #0a3d62, #00d2ff)no-repeat;
+    background-attachment: fixed;
+}
+
+.profile-container .row{
+    align-items: stretch;
+}
+
+.profile-sidebar {
+    padding: 16px 12px;
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 20px;
+    background: rgba(255,255,255,0.75);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+    backdrop-filter: blur(18px);
+}
+
+.profile-link {
+    display: block;
+    padding: 12px 20px;
+    margin-bottom: 8px;
+    border: 2px solid rgba(74, 108, 247, 0.4);
+    border-radius: 12px;
+    background: transparent;
+    color: #000000;
+    font-size: 0.96rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+.profile-link:hover {
+    color: #4a6cf7;
+    background: rgba(74, 108, 247, 0.04);
+    box-shadow: inset 0 0 0 2px #4a6cf7;
+    transform: translateX(4px);
+}
+
+.profile-link:active {
+     transform: scale(0.97);
+}
+
+.profile-card {
+    padding: 24px 32px;
+    min-height: 700px;
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+}
+
+.profile-card h2 {
+    color: #1e1e1e;
+    font-weight: 600;
+}
+
+.profile-main-content {
+    position: relative;
+    padding: 4px;
+    border-radius: 32px;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 50%, #4facfe 100%);
+    box-shadow: 0 12px 40px rgba(245, 87, 108, 0.25);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.profile-main-content:hover {
+    box-shadow: 0 20px 60px rgba(245, 87, 108, 0.35);
+    transform: translateY(-6px);
+}
+
+.profile-info-card {
+    padding: 25px;
+    border: 1px solid #e0e7ff;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #ffffff, #eef2ff);
+    box-shadow: 0 15px 35px rgba(79, 70, 229, 0.12);
+}
+
+.profile-card .form-control {
+    padding: 10px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f8fafc;
+    color: #1e1e1e;
+    transition: 0.2s;
+}
+
+.profile-card .form-control:focus {
+    border-color: #4a6cf7;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.12);
+}
+
+.profile-card .form-label {
+    color: #1e1e1e;
+    font-weight: 500;
+}
+
+.profile-card .form-text {
+    color: #6c7a8d;
+    font-size: 0.85rem;
+}
+
+.profile-card .btn-primary {
+    padding: 10px 28px;
+    border: none;
+    border-radius: 12px;
+    background: #4a6cf7;
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+.profile-card .btn-primary:hover {
+    background: #3b5de7;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(74, 108, 247, 0.25);
+}
+
+/* ==========================================================================
+   2. PROFILE VIEW (profile_view.html)
+   ========================================================================== */
+.profile-stats {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 1rem;
+}
+
+.stat-card {
+    text-align: center;
+}
+
+.stat-number {
+    color: #4a6cf7;
+    font-size: 2.2rem;
+    font-weight: 700;
+}
+
+.stat-label {
+    color: #6c7a8d;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.stat-box {
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 8px 20px rgba(0,0,0,.05);
+    transition: 0.2s ease;
+}
+
+.stat-box:hover {
+    box-shadow: 0 15px 30px rgba(99,102,241,.15);
+    transform: translateY(-5px);
+}
+
+.profile-divider {
+    margin: 1.5rem 0;
+    border-color: #e2e8f0;
+}
+
+.profile-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.profile-avatar-img {
+    width: 120px;
+    height: 120px;
+    border: 3px solid #e2e8f0;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.profile-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-name {
+    margin: 0;
+    line-height: 1.2;
+}
+
+.profile-bio {
+    margin-top: 6px;
+    margin-bottom: 0;
+}
+
+/* ==========================================================================
+   3. PROFILE EDIT (profile_edit.html)
+   ========================================================================== */
+.profile-avatar-preview {
+    width: 80px;
+    height: 80px;
+    border: 2px solid #e2e8f0;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.custom-file-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.custom-file-wrapper input[type="file"] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}

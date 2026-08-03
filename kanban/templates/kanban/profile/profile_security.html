@@ -1,0 +1,41 @@
+{% extends "kanban/profile/profile_base.html" %}
+{% load static %}
+{% load widget_tweaks %}
+{% block profile_content %}
+    <h2 class="mb-4">Security Settings</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label fw-bold">
+                Old Password
+                {{ form.old_password|add_class:"form-control" }}
+            </label>
+            {% if form.old_password.errors %}
+                <div class="invalid-feedback d-block ">{{ form.old_password.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">
+                New Password
+                {{ form.new_password1|add_class:"form-control" }}
+            </label>
+            <div class="form-text">At least 8 characters, not too common.</div>
+            {% if form.new_password1.errors %}
+                <div class="invalid-feedback d-block ">{{ form.new_password1.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">
+                Confirm New Password
+                {{ form.new_password2|add_class:"form-control" }}
+            </label>
+            {% if form.new_password2.errors %}
+                <div class="invalid-feedback d-block">{{ form.new_password2.errors }}</div>
+            {% endif %}
+        </div>
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary">Change Password</button>
+    </form>
+{% endblock %}

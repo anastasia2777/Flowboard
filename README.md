@@ -71,8 +71,8 @@ The application includes a comprehensive test suite to ensure code reliability a
 ![User Profile](screenshots/profile_view.png)
 ![Edit Profile](screenshots/profile_edit.png)
 ![Change Password](screenshots/profile_password.png)
-![Sign in page](screenshots/sign in.png)
-![Sign up page](screenshots/sign up.png)
+![Sign in page](screenshots/sign_in.png)
+![Sign up page](screenshots/sign_up.png)
 
 ## Quick Start
 
